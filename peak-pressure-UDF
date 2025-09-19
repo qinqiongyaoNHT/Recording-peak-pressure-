@@ -1,0 +1,21 @@
+#include "udf.h"
+
+DEFINE_EXECUTE_AT_END(max_pressure)
+{
+  Domain *domain;
+  cell_t c;
+  Thread *t;
+ 
+  domain=Get_Domain(1);
+  
+  /* compare the pressure at current with that of the previous */
+  thread_loop_c (t,domain)
+    {
+       begin_c_loop (c,t)
+         {
+		   if (C_P(c,t) > C_UDMI(c,t,0)) 
+           C_UDMI(c,t,0) = C_P(c,t);
+         }
+       end_c_loop (c,t)
+    }
+}
